@@ -120,20 +120,43 @@ func _make_building(pos: Vector3, dims: Vector3, facade: Color, rng: RandomNumbe
     root.position = pos
     add_child(root)
     _box(root, dims, Vector3(0, dims.y * 0.5, 0), facade)
-    _box(root, Vector3(dims.x + 0.35, 0.32, dims.z + 0.35), Vector3(0, dims.y + 0.16, 0), Color(0.29, 0.32, 0.33))
+    _box(root, Vector3(dims.x + 0.55, 0.32, dims.z + 0.55), Vector3(0, dims.y + 0.16, 0), Color(0.22, 0.25, 0.27))
+    var collision_body := StaticBody3D.new()
+    var collision := CollisionShape3D.new()
+    var collision_shape := BoxShape3D.new()
+    collision_shape.size = dims
+    collision.shape = collision_shape
+    collision.position.y = dims.y * 0.5
+    collision_body.add_child(collision)
+    root.add_child(collision_body)
     var floors := int(max(1.0, floor(dims.y / 3.2)))
     var columns := int(max(2.0, floor(dims.x / 2.5)))
+    var glass_colors := [Color(0.10, 0.19, 0.23), Color(0.16, 0.25, 0.28), Color(0.22, 0.29, 0.3)]
     for floor_index in range(floors):
         for col in range(columns):
             var wx := -dims.x * 0.5 + (float(col) + 0.5) * dims.x / float(columns)
-            var wy := 1.35 + float(floor_index) * 3.0
-            if wy > dims.y - 0.6:
+            var wy := 1.25 + float(floor_index) * 3.0
+            if wy > dims.y - 0.55:
                 continue
-            _box(root, Vector3(1.0, 1.25, 0.055), Vector3(wx, wy, -dims.z * 0.5 - 0.035), Color(0.12, 0.22, 0.27))
-            _box(root, Vector3(1.12, 0.09, 0.12), Vector3(wx, wy - 0.69, -dims.z * 0.5 - 0.08), Color(0.88, 0.82, 0.68))
+            var glass: Color = glass_colors[rng.randi_range(0, glass_colors.size() - 1)]
+            _box(root, Vector3(1.05, 1.28, 0.07), Vector3(wx, wy, -dims.z * 0.5 - 0.045), glass)
+            _box(root, Vector3(1.17, 0.12, 0.16), Vector3(wx, wy - 0.72, -dims.z * 0.5 - 0.09), Color(0.86, 0.79, 0.66))
+            _box(root, Vector3(1.17, 0.10, 0.16), Vector3(wx, wy + 0.72, -dims.z * 0.5 - 0.09), Color(0.86, 0.79, 0.66))
+        var side_columns := max(2, int(floor(dims.z / 3.0)))
+        for col in range(side_columns):
+            var wz := -dims.z * 0.5 + (float(col) + 0.5) * dims.z / float(side_columns)
+            var wy_side := 1.25 + float(floor_index) * 3.0
+            if wy_side <= dims.y - 0.55:
+                _box(root, Vector3(0.07, 1.18, 1.0), Vector3(dims.x * 0.5 + 0.045, wy_side, wz), glass_colors[1])
+                _box(root, Vector3(0.15, 0.1, 1.12), Vector3(dims.x * 0.5 + 0.09, wy_side - 0.66, wz), Color(0.86, 0.79, 0.66))
     if dims.y < 9.0:
-        _box(root, Vector3(dims.x * 0.82, 0.18, 1.1), Vector3(0, 3.2, -dims.z * 0.5 - 0.56), Color(0.35, 0.18, 0.12))
-        _box(root, Vector3(dims.x * 0.82, 0.14, 0.18), Vector3(0, 3.1, -dims.z * 0.5 - 1.08), Color(0.82, 0.72, 0.52))
+        _box(root, Vector3(dims.x * 0.9, 0.22, 1.25), Vector3(0, 3.1, -dims.z * 0.5 - 0.62), Color(0.36, 0.18, 0.12))
+        _box(root, Vector3(dims.x * 0.92, 0.16, 0.18), Vector3(0, 3.0, -dims.z * 0.5 - 1.25), Color(0.86, 0.75, 0.55))
+    else:
+        for col in range(columns):
+            var balcony_x := -dims.x * 0.5 + (float(col) + 0.5) * dims.x / float(columns)
+            _box(root, Vector3(1.35, 0.08, 0.55), Vector3(balcony_x, 2.05, -dims.z * 0.5 - 0.32), Color(0.42, 0.45, 0.43))
+            _box(root, Vector3(1.35, 0.42, 0.06), Vector3(balcony_x, 2.28, -dims.z * 0.5 - 0.58), Color(0.32, 0.36, 0.36))
 
 func _make_tree(pos: Vector3, rng: RandomNumberGenerator) -> void:
     _cylinder(self, 0.2, 2.1, pos + Vector3(0, 1.05, 0), Color(0.28, 0.17, 0.1))
