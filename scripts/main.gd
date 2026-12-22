@@ -177,7 +177,7 @@ func _make_building(pos: Vector3, dims: Vector3, facade: Color, rng: RandomNumbe
             _box(root, Vector3(1.05, 1.28, 0.07), Vector3(wx, wy, -dims.z * 0.5 - 0.045), glass)
             _box(root, Vector3(1.17, 0.12, 0.16), Vector3(wx, wy - 0.72, -dims.z * 0.5 - 0.09), Color(0.86, 0.79, 0.66))
             _box(root, Vector3(1.17, 0.10, 0.16), Vector3(wx, wy + 0.72, -dims.z * 0.5 - 0.09), Color(0.86, 0.79, 0.66))
-        var side_columns := max(2, int(floor(dims.z / 3.0)))
+        var side_columns: int = maxi(2, int(floor(dims.z / 3.0)))
         for col in range(side_columns):
             var wz := -dims.z * 0.5 + (float(col) + 0.5) * dims.z / float(side_columns)
             var wy_side := 1.25 + float(floor_index) * 3.0
