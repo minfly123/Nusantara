@@ -69,6 +69,16 @@ jobs:
           set -euo pipefail
           ./godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path . --quit
 
+      - name: Validate game runtime
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          ./godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --path . --quit-after 3 2>&1 | tee godot-runtime.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:" godot-runtime.log; then
+            echo "Godot runtime validation failed."
+            exit 1
+          fi
+
       - name: Export Android APK
         run: |
           set -euo pipefail
