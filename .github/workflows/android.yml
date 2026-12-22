@@ -73,7 +73,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          ./godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --verbose --path . --export-debug Android build/NUSANTARA.apk 2>&1 | tee godot-export.log
+          ./godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --verbose --path . --export-debug Android build/NUSANTARA-unsigned.apk 2>&1 | tee godot-export.log
+          test -s build/NUSANTARA-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 build/NUSANTARA-unsigned.apk build/NUSANTARA-aligned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out build/NUSANTARA.apk build/NUSANTARA-aligned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/NUSANTARA.apk
           test -s build/NUSANTARA.apk
 
       - name: Upload APK artifact
