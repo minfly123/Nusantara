@@ -12,10 +12,22 @@ var right_arm: Node3D
 var left_leg: Node3D
 var right_leg: Node3D
 var walk_clock := 0.0
+var npc_name := "Warga"
+var dialogue_index := 0
+var dialogue_lines: Array[String] = []
+
 
 func _ready() -> void:
     home_position = global_position
     rng.randomize()
+    var names := ["Asep", "Dewi", "Rizal", "Siti", "Budi", "Nadia", "Fajar", "Putri", "Agus", "Rani", "Dimas", "Lina"]
+    npc_name = names[rng.randi_range(0, names.size() - 1)]
+    dialogue_lines = [
+        "Halo! Lagi jalan-jalan di sekitar sini?",
+        "Daerah sini lumayan ramai kalau sore.",
+        "Kalau cari makan, coba cek warung dekat persimpangan."
+    ]
+    dialogue_index = rng.randi_range(0, dialogue_lines.size() - 1)
     _build_humanoid()
     _choose_target()
     var collision := CollisionShape3D.new()
@@ -118,3 +130,9 @@ func _relax_pose(delta: float) -> void:
     left_arm.rotation.x = move_toward(left_arm.rotation.x, 0.0, delta * 3.0)
     right_arm.rotation.x = move_toward(right_arm.rotation.x, 0.0, delta * 3.0)
     visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.1)
+
+func interact() -> String:
+    var line := dialogue_lines[dialogue_index]
+    dialogue_index = (dialogue_index + 1) % dialogue_lines.size()
+    wait_time = maxf(wait_time, 2.0)
+    return npc_name + ": " + line
