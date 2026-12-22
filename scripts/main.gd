@@ -114,6 +114,10 @@ func _build_city() -> void:
         _make_lamp(Vector3(side * 10.0, 0, -68.0 + float(i) * 12.0))
     _make_stall(Vector3(14.5, 0, 18), Color(0.75, 0.28, 0.12), "WARUNG")
     _make_stall(Vector3(-14.5, 0, -18), Color(0.12, 0.38, 0.62), "KIOS")
+    _make_bus_stop(Vector3(11.2, 0, 5.0))
+    _make_traffic_light(Vector3(-8.2, 0, 11.0))
+    _make_traffic_light(Vector3(8.2, 0, -11.0))
+    _make_utility_poles()
 
 func _make_building(pos: Vector3, dims: Vector3, facade: Color, rng: RandomNumberGenerator) -> void:
     var root := Node3D.new()
@@ -157,6 +161,44 @@ func _make_building(pos: Vector3, dims: Vector3, facade: Color, rng: RandomNumbe
             var balcony_x := -dims.x * 0.5 + (float(col) + 0.5) * dims.x / float(columns)
             _box(root, Vector3(1.35, 0.08, 0.55), Vector3(balcony_x, 2.05, -dims.z * 0.5 - 0.32), Color(0.42, 0.45, 0.43))
             _box(root, Vector3(1.35, 0.42, 0.06), Vector3(balcony_x, 2.28, -dims.z * 0.5 - 0.58), Color(0.32, 0.36, 0.36))
+
+func _make_bus_stop(pos: Vector3) -> void:
+    var root := Node3D.new()
+    root.position = pos
+    add_child(root)
+    _cylinder(root, 0.09, 2.8, Vector3(-1.25, 1.4, 0), Color(0.18, 0.2, 0.21))
+    _cylinder(root, 0.09, 2.8, Vector3(1.25, 1.4, 0), Color(0.18, 0.2, 0.21))
+    _box(root, Vector3(3.0, 0.16, 1.9), Vector3(0, 2.82, 0), Color(0.12, 0.3, 0.42))
+    _box(root, Vector3(2.8, 0.1, 0.12), Vector3(0, 1.5, -0.82), Color(0.2, 0.22, 0.23))
+    _box(root, Vector3(2.5, 0.42, 0.55), Vector3(0, 0.65, 0.1), Color(0.34, 0.29, 0.22))
+    _box(root, Vector3(0.08, 2.2, 0.08), Vector3(1.55, 1.1, 0.95), Color(0.16, 0.18, 0.19))
+    _box(root, Vector3(0.9, 0.8, 0.08), Vector3(1.55, 2.25, 0.95), Color(0.08, 0.32, 0.42))
+
+func _make_traffic_light(pos: Vector3) -> void:
+    var root := Node3D.new()
+    root.position = pos
+    add_child(root)
+    _cylinder(root, 0.08, 4.0, Vector3(0, 2.0, 0), Color(0.16, 0.18, 0.19))
+    _box(root, Vector3(0.62, 1.55, 0.38), Vector3(0, 3.2, -0.18), Color(0.07, 0.08, 0.09))
+    for i in range(3):
+        var lamp := MeshInstance3D.new()
+        var sphere := SphereMesh.new()
+        sphere.radius = 0.19
+        sphere.height = 0.38
+        lamp.mesh = sphere
+        lamp.position = Vector3(0, 3.72 - float(i) * 0.5, -0.4)
+        var colors := [Color(0.85, 0.12, 0.08), Color(0.92, 0.62, 0.08), Color(0.12, 0.72, 0.25)]
+        lamp.material_override = _mat(colors[i])
+        root.add_child(lamp)
+
+func _make_utility_poles() -> void:
+    for i in range(7):
+        var z := -62.0 + float(i) * 20.0
+        var x := -12.0 if i % 2 == 0 else 12.0
+        _cylinder(self, 0.12, 6.8, Vector3(x, 3.4, z), Color(0.28, 0.23, 0.17))
+        _box(self, Vector3(1.65, 0.12, 0.12), Vector3(x, 6.25, z), Color(0.22, 0.2, 0.17))
+        _cylinder(self, 0.035, 1.0, Vector3(x - 0.48, 5.75, z), Color(0.12, 0.12, 0.12))
+        _cylinder(self, 0.035, 1.0, Vector3(x + 0.48, 5.75, z), Color(0.12, 0.12, 0.12))
 
 func _make_tree(pos: Vector3, rng: RandomNumberGenerator) -> void:
     _cylinder(self, 0.2, 2.1, pos + Vector3(0, 1.05, 0), Color(0.28, 0.17, 0.1))
