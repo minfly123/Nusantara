@@ -64,7 +64,8 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          ./godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --path . --export-debug Android build/NUSANTARA.apk
+          ./godot-bin/Godot_v4.4.1-stable_linux.x86_64 --headless --verbose --path . --export-debug Android build/NUSANTARA.apk 2>&1 | tee godot-export.log
+          test -s build/NUSANTARA.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
