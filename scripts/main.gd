@@ -154,3 +154,28 @@ func _set_action(action_name: String, active: bool) -> void:
             player.move_input.x = -1.0 if active else 0.0
         "move_right":
             player.move_input.x = 1.0 if active else 0.0
+
+func _spawn_pedestrians() -> void:
+    var npc_script = preload("res://scripts/pedestrian.gd")
+    var positions := [
+        Vector3(-10.5, 0.0, -22), Vector3(10.5, 0.0, 24),
+        Vector3(-10.5, 0.0, 43), Vector3(10.5, 0.0, -48),
+        Vector3(-22, 0.0, 10.5), Vector3(38, 0.0, -10.5),
+        Vector3(-48, 0.0, -10.5), Vector3(52, 0.0, 10.5)
+    ]
+    for spawn_position in positions:
+        var npc := CharacterBody3D.new()
+        npc.set_script(npc_script)
+        npc.position = spawn_position
+        add_child(npc)
+
+func _spawn_traffic() -> void:
+    var vehicle_script = preload("res://scripts/traffic_vehicle.gd")
+    for i in range(4):
+        var vehicle := Node3D.new()
+        vehicle.set_script(vehicle_script)
+        vehicle.lane_x = -3.2 if i % 2 == 0 else 3.2
+        vehicle.direction_sign = 1.0 if i % 2 == 0 else -1.0
+        vehicle.speed = 5.5 + float(i) * 0.8
+        vehicle.position = Vector3(vehicle.lane_x, 0.0, -65.0 + float(i) * 36.0)
+        add_child(vehicle)
