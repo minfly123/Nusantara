@@ -78,7 +78,6 @@ func _build_city() -> void:
     ground_collision.position.y = -0.18
     ground_body.add_child(ground_collision)
     add_child(ground_body)
-
     var asphalt := Color(0.105, 0.12, 0.14)
     var sidewalk := Color(0.63, 0.62, 0.56)
     _box(self, Vector3(15, 0.1, 190), Vector3(0, 0.0, 0), asphalt)
@@ -88,14 +87,11 @@ func _build_city() -> void:
         _box(self, Vector3(190, 0.18, 2.5), Vector3(0, 0.08, side * 8.8), sidewalk)
         _box(self, Vector3(0.12, 0.16, 190), Vector3(side * 7.35, 0.13, 0), Color(0.82, 0.79, 0.69))
         _box(self, Vector3(190, 0.16, 0.12), Vector3(0, 0.13, side * 7.35), Color(0.82, 0.79, 0.69))
-
-    # Broken center lines and crosswalks.
     for z in range(-86, 90, 9):
         _box(self, Vector3(0.16, 0.025, 4.2), Vector3(0, 0.065, z), Color(0.9, 0.88, 0.72))
     for i in range(7):
         _box(self, Vector3(1.45, 0.03, 0.42), Vector3(-4.6 + i * 1.53, 0.07, 12), Color(0.9, 0.9, 0.83))
         _box(self, Vector3(1.45, 0.03, 0.42), Vector3(-4.6 + i * 1.53, 0.07, -12), Color(0.9, 0.9, 0.83))
-
     var rng := RandomNumberGenerator.new()
     rng.seed = 48048
     var palette := [Color(0.77, 0.69, 0.56), Color(0.69, 0.75, 0.75), Color(0.82, 0.77, 0.66), Color(0.58, 0.66, 0.62), Color(0.75, 0.72, 0.68)]
@@ -109,7 +105,6 @@ func _build_city() -> void:
             var depth := rng.randf_range(9.0, 13.5)
             var height := rng.randf_range(6.0, 20.0)
             _make_building(Vector3(bx, 0, bz), Vector3(width, height, depth), palette[rng.randi_range(0, palette.size() - 1)], rng)
-
     for i in range(20):
         var side := -1.0 if i % 2 == 0 else 1.0
         var z := -78.0 + float(i) * 8.2
@@ -189,7 +184,18 @@ func _build_mobile_ui() -> void:
     subtitle.add_theme_font_size_override("font_size", 12)
     subtitle.add_theme_color_override("font_color", Color(0.88, 0.92, 0.94))
     layer.add_child(subtitle)
-
+    var hint := Label.new()
+    hint.text = "GESER SISI KANAN UNTUK MENGATUR KAMERA"
+    hint.anchor_left = 0.5
+    hint.anchor_right = 0.5
+    hint.anchor_top = 1.0
+    hint.anchor_bottom = 1.0
+    hint.position = Vector2(-145, -28)
+    hint.size = Vector2(290, 20)
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.add_theme_font_size_override("font_size", 10)
+    hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.58))
+    layer.add_child(hint)
     var joystick := Control.new()
     joystick.set_script(JoystickScript)
     joystick.anchor_left = 0.0
@@ -200,7 +206,6 @@ func _build_mobile_ui() -> void:
     joystick.size = Vector2(164, 164)
     joystick.vector_changed.connect(_on_joystick_changed)
     layer.add_child(joystick)
-
     var sprint := Button.new()
     sprint.text = "LARI"
     sprint.anchor_left = 1.0
