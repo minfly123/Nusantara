@@ -224,7 +224,7 @@ func _on_joystick_changed(value: Vector2) -> void:
 
 func _spawn_pedestrians() -> void:
     var npc_script = preload("res://scripts/pedestrian.gd")
-    var positions := [Vector3(-10.5, 0, -22), Vector3(10.5, 0, 24), Vector3(-10.5, 0, 43), Vector3(10.5, 0, -48), Vector3(-22, 0, 10.5), Vector3(38, 0, -10.5), Vector3(-48, 0, -10.5), Vector3(52, 0, 10.5)]
+    var positions := [Vector3(-10.5, 0, -22), Vector3(10.5, 0, 24), Vector3(-10.5, 0, 43), Vector3(10.5, 0, -48), Vector3(-22, 0, 10.5), Vector3(38, 0, -10.5), Vector3(-48, 0, -10.5), Vector3(52, 0, 10.5), Vector3(-11.0, 0, -58), Vector3(11.0, 0, 61), Vector3(-12.0, 0, 72), Vector3(12.0, 0, -73), Vector3(-36, 0, 11.0), Vector3(61, 0, -11.0)]
     for spawn_position in positions:
         var npc := CharacterBody3D.new()
         npc.set_script(npc_script)
