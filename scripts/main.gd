@@ -3,6 +3,37 @@ extends Node3D
 const PlayerScript = preload("res://scripts/player.gd")
 const JoystickScript = preload("res://scripts/mobile_joystick.gd")
 var player: CharacterBody3D
+var interaction_button: Button
+var interaction_hint: Label
+var dialogue_panel: PanelContainer
+var dialogue_label: Label
+var nearest_npc: CharacterBody3D
+
+func _process(_delta: float) -> void:
+    _update_npc_interaction()
+
+func _update_npc_interaction() -> void:
+    nearest_npc = null
+    var best_distance := 3.8
+    if player == null:
+        return
+    for node in get_children():
+        if node is CharacterBody3D and node != player and node.has_method("interact"):
+            var distance := player.global_position.distance_to(node.global_position)
+            if distance < best_distance:
+                best_distance = distance
+                nearest_npc = node
+    if interaction_button:
+        interaction_button.visible = nearest_npc != null
+    if interaction_hint:
+        interaction_hint.visible = nearest_npc != null
+
+func _interact_with_npc() -> void:
+    if nearest_npc == null or not is_instance_valid(nearest_npc):
+        return
+    dialogue_label.text = nearest_npc.interact()
+    dialogue_panel.visible = true
+    get_tree().create_timer(3.8).timeout.connect(func(): dialogue_panel.visible = false)
 
 func _ready() -> void:
     _build_environment()
@@ -271,6 +302,53 @@ func _build_mobile_ui() -> void:
     joystick.size = Vector2(164, 164)
     joystick.vector_changed.connect(_on_joystick_changed)
     layer.add_child(joystick)
+    dialogue_panel = PanelContainer.new()
+    dialogue_panel.anchor_left = 0.5
+    dialogue_panel.anchor_right = 0.5
+    dialogue_panel.anchor_top = 1.0
+    dialogue_panel.anchor_bottom = 1.0
+    dialogue_panel.position = Vector2(-190, -108)
+    dialogue_panel.custom_minimum_size = Vector2(380, 62)
+    dialogue_panel.visible = false
+    var dialogue_style := StyleBoxFlat.new()
+    dialogue_style.bg_color = Color(0.055, 0.075, 0.09, 0.94)
+    dialogue_style.border_color = Color(0.25, 0.62, 0.72, 0.9)
+    dialogue_style.set_border_width_all(1)
+    dialogue_style.set_corner_radius_all(12)
+    dialogue_panel.add_theme_stylebox_override("panel", dialogue_style)
+    dialogue_label = Label.new()
+    dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    dialogue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    dialogue_label.add_theme_font_size_override("font_size", 14)
+    dialogue_label.add_theme_color_override("font_color", Color(0.94, 0.97, 0.98))
+    dialogue_panel.add_child(dialogue_label)
+    layer.add_child(dialogue_panel)
+    interaction_hint = Label.new()
+    interaction_hint.text = "WARGA DI DEKATMU"
+    interaction_hint.anchor_left = 1.0
+    interaction_hint.anchor_right = 1.0
+    interaction_hint.anchor_top = 1.0
+    interaction_hint.anchor_bottom = 1.0
+    interaction_hint.position = Vector2(-175, -188)
+    interaction_hint.size = Vector2(150, 22)
+    interaction_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    interaction_hint.add_theme_font_size_override("font_size", 11)
+    interaction_hint.add_theme_color_override("font_color", Color(0.88, 0.95, 0.98))
+    interaction_hint.visible = false
+    layer.add_child(interaction_hint)
+    interaction_button = Button.new()
+    interaction_button.text = "SAPA"
+    interaction_button.anchor_left = 1.0
+    interaction_button.anchor_right = 1.0
+    interaction_button.anchor_top = 1.0
+    interaction_button.anchor_bottom = 1.0
+    interaction_button.position = Vector2(-124, -164)
+    interaction_button.custom_minimum_size = Vector2(92, 48)
+    interaction_button.add_theme_font_size_override("font_size", 15)
+    interaction_button.visible = false
+    interaction_button.pressed.connect(_interact_with_npc)
+    layer.add_child(interaction_button)
     var sprint := Button.new()
     sprint.text = "LARI"
     sprint.anchor_left = 1.0
