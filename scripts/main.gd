@@ -52,6 +52,14 @@ func _build_environment() -> void:
 func _build_city() -> void:
     # Compact Jakarta-inspired neighborhood blockout.
     _box(self, Vector3(180, 0.2, 180), Vector3(0, -0.12, 0), Color(0.27, 0.34, 0.27))
+    var ground_body := StaticBody3D.new()
+    var ground_collision := CollisionShape3D.new()
+    var ground_shape := BoxShape3D.new()
+    ground_shape.size = Vector3(180, 0.2, 180)
+    ground_collision.shape = ground_shape
+    ground_collision.position.y = -0.12
+    ground_body.add_child(ground_collision)
+    add_child(ground_body)
     _box(self, Vector3(15, 0.08, 180), Vector3(0, 0.0, 0), Color(0.12, 0.13, 0.14))
     _box(self, Vector3(180, 0.08, 15), Vector3(0, 0.01, 0), Color(0.12, 0.13, 0.14))
     for side in [-1, 1]:
